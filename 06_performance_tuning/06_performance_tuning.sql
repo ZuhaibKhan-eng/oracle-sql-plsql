@@ -14,6 +14,8 @@ How to read the plans below:
 
 SERVEROUTPUT is off while plans are shown. If it is on, SQL*Plus runs a hidden
 statement after yours, and DISPLAY_CURSOR shows that one instead.
+STATEMENTCACHE keeps your last statements open, so Oracle does not remove a plan
+from memory before it is shown.
 */
 --------------------------------------------------------------------------------
 --Batch 1: Setup
@@ -44,6 +46,7 @@ exec dbms_stats.gather_table_stats(user, 'PERF_ORDERS')
 --Batch 2: Indexes
 --------------------------------------------------------------------------------
 set serveroutput off
+set statementcache 20
 --------------------------------------------------------------------------------
 --Task 01 (the important one):
 --Find the 40 orders of one customer, before and after adding an index.
@@ -179,7 +182,7 @@ declare
 begin
     v_parses := hard_parses;
     v_start  := dbms_utility.get_time;
-    for i in 1 .. 2000 loop
+    for i in 1 .. 500 loop
         -- The comment makes the text new on every run, so an old plan is not reused
         execute immediate 'select /* ' || v_start || ' */ amount from perf_orders where order_id = ' || i
             into v_amount;
@@ -188,7 +191,7 @@ begin
 
     v_parses := hard_parses;
     v_start  := dbms_utility.get_time;
-    for i in 1 .. 2000 loop
+    for i in 1 .. 500 loop
         execute immediate 'select amount from perf_orders where order_id = :id'
             into v_amount using i;
     end loop;
